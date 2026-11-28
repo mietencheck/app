@@ -1,218 +1,113 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getMerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  MERKMAL_RESET_ANSWERS,
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import { MERKMAL_DEFAULT_STATE } from "./merkmal-default-state";
-
-test.each([
-  ...[
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1950,
-        "Gebäude hat Fahrstuhl": "Ja",
-        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Ja",
-      },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "unchecked",
-      },
-    })),
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1950,
-        "Gebäude hat Fahrstuhl": "Ja",
-        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nicht sicher",
-      },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "unchecked",
-      },
-    })),
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1950,
-        "Gebäude hat Fahrstuhl": "Ja",
-        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nein",
-      },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "unchecked",
-      },
-    })),
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1950,
-        "Gebäude hat Fahrstuhl": "Nicht sicher",
-        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Ja",
-      },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "maybe",
-      },
-    })),
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1950,
-        "Gebäude hat Fahrstuhl": "Nicht sicher",
-        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nicht sicher",
-      },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "maybe",
-      },
-    })),
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1950,
-        "Gebäude hat Fahrstuhl": "Nicht sicher",
-        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nein",
-      },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "unchecked",
-      },
-    })),
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1950,
-        "Gebäude hat Fahrstuhl": "Nein",
-        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Ja",
-      },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "checked",
-      },
-    })),
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1950,
-        "Gebäude hat Fahrstuhl": "Nein",
-        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nicht sicher",
-      },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "maybe",
-      },
-    })),
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1950,
-        "Gebäude hat Fahrstuhl": "Nein",
-        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nein",
-      },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "unchecked",
-      },
-    })),
+test.each(
+  mietspiegelTestfälle([
     {
-      answers: {
-        Vertragsdatum: "2024-2026",
+      antworten: {
+        Baujahr: 1950,
+        "Gebäude hat Fahrstuhl": "Ja",
+        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Ja",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
+        Baujahr: 1950,
+        "Gebäude hat Fahrstuhl": "Ja",
+        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nicht sicher",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
+        Baujahr: 1950,
+        "Gebäude hat Fahrstuhl": "Ja",
+        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nein",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
+        Baujahr: 1950,
+        "Gebäude hat Fahrstuhl": "Nicht sicher",
+        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Ja",
+      },
+      erwartet: "maybe",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
+        Baujahr: 1950,
+        "Gebäude hat Fahrstuhl": "Nicht sicher",
+        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nicht sicher",
+      },
+      erwartet: "maybe",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
+        Baujahr: 1950,
+        "Gebäude hat Fahrstuhl": "Nicht sicher",
+        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nein",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
+        Baujahr: 1950,
+        "Gebäude hat Fahrstuhl": "Nein",
+        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Ja",
+      },
+      erwartet: "checked",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
+        Baujahr: 1950,
+        "Gebäude hat Fahrstuhl": "Nein",
+        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nicht sicher",
+      },
+      erwartet: "maybe",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
+        Baujahr: 1950,
+        "Gebäude hat Fahrstuhl": "Nein",
+        "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Nein",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
         Baujahr: 1948,
         "Gebäude hat Fahrstuhl": "Ja",
         "Gebäude hat >=5 Stockwerke und kein Fahrstuhl": "Ja",
       },
-      expected: {
-        "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug":
-          "unchecked",
-      },
+      erwartet: "unchecked",
+      ausgaben: ["2024"],
+      übrigeNeutral: true,
     },
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...MERKMAL_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...MERKMAL_DEFAULT_STATE[
-          answers.Vertragsdatum as keyof typeof MERKMAL_DEFAULT_STATE
-        ],
-        ...expected,
-      },
-    };
-  }),
-])("getMerkmalStates(%o)", ({ answers, expected }) => {
-  expect(getMerkmalStates(answers, getVisibleQuestionAliases(answers))).toEqual(
-    expected,
-  );
-});
+  ]),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal(
+    "[Gebäude-] Wohnung ab fünftem Obergeschoss ohne Personenaufzug",
+    fall,
+  ),
+);

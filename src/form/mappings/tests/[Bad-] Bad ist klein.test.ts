@@ -1,96 +1,41 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getMerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  MERKMAL_RESET_ANSWERS,
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import {
-  ALL_VERTRAGSDATUM,
-  MERKMAL_DEFAULT_STATE,
-} from "./merkmal-default-state";
-
-test.each([
-  ...[
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Bad mindestens 4qm": "Ja",
-      },
-      expected: {
-        "[Bad-] Bad ist klein": "unchecked",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Bad mindestens 4qm": "Nicht sicher",
-      },
-      expected: {
-        "[Bad-] Bad ist klein": "maybe",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Bad mindestens 4qm": "Nein",
-      },
-      expected: {
-        "[Bad-] Bad ist klein": "checked",
-      },
-    })),
-    // Check if answer is ignored when Sondermerkmal Badezimmer mindestens 4qm is checked
+test.each(
+  mietspiegelTestfälle([
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
+      antworten: { "Bad mindestens 4qm": "Ja" },
+      erwartet: "unchecked",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { "Bad mindestens 4qm": "Nicht sicher" },
+      erwartet: "maybe",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { "Bad mindestens 4qm": "Nein" },
+      erwartet: "checked",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
         Baujahr: 1991,
         "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
         "Bad mindestens 4qm": "Nein",
       },
-      expected: {
-        "[Bad-] Bad ist klein": "unchecked",
-      },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
-    // Check if answer is ignored when when BaujahrSpanne is '1973-1990 Ost'
-    ...[
-      "2016-2018",
-      "2018-2020",
-      "2020-2022",
-      "2022-2024",
-      "2024-2026",
-      ">2026",
-    ].map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1973,
-        Ost: true,
-        "Bad mindestens 4qm": "Nein",
-      },
-      expected: {
-        "[Bad-] Bad ist klein": "unchecked",
-      },
-    })),
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...MERKMAL_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...MERKMAL_DEFAULT_STATE[
-          answers.Vertragsdatum as keyof typeof MERKMAL_DEFAULT_STATE
-        ],
-        ...expected,
-      },
-    };
-  }),
-])("getMerkmalStates(%o)", ({ answers, expected }) => {
-  expect(getMerkmalStates(answers, getVisibleQuestionAliases(answers))).toEqual(
-    expected,
-  );
-});
+    {
+      antworten: { Baujahr: 1973, Ost: true, "Bad mindestens 4qm": "Nein" },
+      erwartet: "unchecked",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      übrigeNeutral: true,
+    },
+  ]),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal("[Bad-] Bad ist klein", fall),
+);

@@ -1,111 +1,61 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getMerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  MERKMAL_RESET_ANSWERS,
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import { MERKMAL_DEFAULT_STATE } from "./merkmal-default-state";
-
-test.each([
-  ...[
-    {
-      answers: {
-        Vertragsdatum: ">2026",
-        "Wohnung im Erdgeschoss": "Ja",
-        "Wohnung hat Einbruchsicherung oder Sichtschutz": "Nein",
+test.each(
+  mietspiegelTestfälle(
+    [
+      {
+        antworten: {
+          "Wohnung im Erdgeschoss": "Ja",
+          "Wohnung hat Einbruchsicherung oder Sichtschutz": "Nein",
+        },
+        erwartet: "checked",
+        übrigeNeutral: true,
       },
-      expected: {
-        "[Wohnung-] Kein Einbruch- oder Sichtschutz bei Erdgeschosswohnung":
-          "checked",
+      {
+        antworten: {
+          "Wohnung im Erdgeschoss": "Ja",
+          "Wohnung hat Einbruchsicherung oder Sichtschutz": "Nicht sicher",
+        },
+        erwartet: "maybe",
+        übrigeNeutral: true,
       },
-    },
-    {
-      answers: {
-        Vertragsdatum: ">2026",
-        "Wohnung im Erdgeschoss": "Ja",
-        "Wohnung hat Einbruchsicherung oder Sichtschutz": "Nicht sicher",
+      {
+        antworten: {
+          "Wohnung im Erdgeschoss": "Ja",
+          "Wohnung hat Einbruchsicherung oder Sichtschutz": "Ja",
+        },
+        erwartet: "unchecked",
+        übrigeNeutral: true,
       },
-      expected: {
-        "[Wohnung-] Kein Einbruch- oder Sichtschutz bei Erdgeschosswohnung":
-          "maybe",
+      {
+        antworten: {
+          "Wohnung im Erdgeschoss": "Nicht sicher",
+          "Wohnung hat Einbruchsicherung oder Sichtschutz": "Ja",
+        },
+        erwartet: "unchecked",
+        übrigeNeutral: true,
       },
-    },
-    {
-      answers: {
-        Vertragsdatum: ">2026",
-        "Wohnung im Erdgeschoss": "Ja",
-        "Wohnung hat Einbruchsicherung oder Sichtschutz": "Ja",
+      {
+        antworten: {
+          "Wohnung im Erdgeschoss": "Nicht sicher",
+          "Wohnung hat Einbruchsicherung oder Sichtschutz": "Nicht sicher",
+        },
+        erwartet: "maybe",
+        übrigeNeutral: true,
       },
-      expected: {
-        "[Wohnung-] Kein Einbruch- oder Sichtschutz bei Erdgeschosswohnung":
-          "unchecked",
+      {
+        antworten: { "Wohnung im Erdgeschoss": "Nein" },
+        erwartet: "unchecked",
+        übrigeNeutral: true,
       },
-    },
-    {
-      answers: {
-        Vertragsdatum: ">2026",
-        "Wohnung im Erdgeschoss": "Nicht sicher",
-        "Wohnung hat Einbruchsicherung oder Sichtschutz": "Ja",
-      },
-      expected: {
-        "[Wohnung-] Kein Einbruch- oder Sichtschutz bei Erdgeschosswohnung":
-          "unchecked",
-      },
-    },
-    {
-      answers: {
-        Vertragsdatum: ">2026",
-        "Wohnung im Erdgeschoss": "Nicht sicher",
-        "Wohnung hat Einbruchsicherung oder Sichtschutz": "Nicht sicher",
-      },
-      expected: {
-        "[Wohnung-] Kein Einbruch- oder Sichtschutz bei Erdgeschosswohnung":
-          "maybe",
-      },
-    },
-    {
-      answers: {
-        Vertragsdatum: ">2026",
-        "Wohnung im Erdgeschoss": "Nicht sicher",
-        "Wohnung hat Einbruchsicherung oder Sichtschutz": "Nicht sicher",
-      },
-      expected: {
-        "[Wohnung-] Kein Einbruch- oder Sichtschutz bei Erdgeschosswohnung":
-          "maybe",
-      },
-    },
-    {
-      answers: {
-        Vertragsdatum: ">2026",
-        "Wohnung im Erdgeschoss": "Nein",
-      },
-      expected: {
-        "[Wohnung-] Kein Einbruch- oder Sichtschutz bei Erdgeschosswohnung":
-          "unchecked",
-      },
-    },
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...MERKMAL_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...MERKMAL_DEFAULT_STATE[
-          answers.Vertragsdatum as keyof typeof MERKMAL_DEFAULT_STATE
-        ],
-        ...expected,
-      },
-    };
-  }),
-])("getMerkmalStates(%o)", ({ answers, expected }) => {
-  expect(getMerkmalStates(answers, getVisibleQuestionAliases(answers))).toEqual(
-    expected,
-  );
-});
+    ],
+    ["2026"],
+  ),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal(
+    "[Wohnung-] Kein Einbruch- oder Sichtschutz bei Erdgeschosswohnung",
+    fall,
+  ),
+);

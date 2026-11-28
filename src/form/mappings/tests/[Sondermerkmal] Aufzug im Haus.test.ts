@@ -1,72 +1,89 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getSondermerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import { SONDERMERKMAL_DEFAULT_STATE } from "./merkmal-default-state";
-
-test.each([
-  ...[
+// Berliner Mietspiegel 2015, Tabelle 10.1.
+test.each(
+  mietspiegelTestfälle([
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1918,
-        "Sondermerkmal Aufzug": "Ja",
-      },
-      expected: {
-        "[Sondermerkmal] Aufzug im Haus": "checked",
-      },
+      antworten: { Baujahr: 1918, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1918,
-        "Sondermerkmal Aufzug": "Nicht sicher",
-      },
-      expected: {
-        "[Sondermerkmal] Aufzug im Haus": "maybe",
-      },
+      antworten: { Baujahr: 1918, "Sondermerkmal Aufzug": "Nicht sicher" },
+      erwartet: "maybe",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1918,
-        "Sondermerkmal Aufzug": "Nein",
-      },
-      expected: {
-        "[Sondermerkmal] Aufzug im Haus": "unchecked",
-      },
+      antworten: { Baujahr: 1918, "Sondermerkmal Aufzug": "Nein" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
-    // Check if answer is ignored for Baujahr when no Sondermerkmal Aufschlag is defined
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1965,
-        "Sondermerkmal Aufzug": "Ja",
-      },
-      expected: {
-        "[Sondermerkmal] Aufzug im Haus": "unchecked",
-      },
+      antworten: { Baujahr: 1965, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...SONDERMERKMAL_DEFAULT_STATE,
-        ...expected,
-      },
-    };
-  }),
-])("getSondermerkmalStates(%o)", ({ answers, expected }) => {
-  expect(
-    getSondermerkmalStates(answers, getVisibleQuestionAliases(answers)),
-  ).toEqual(expected);
-});
+    {
+      antworten: { Baujahr: 1918, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Aufzug"],
+    },
+    {
+      antworten: { Baujahr: 1919, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Aufzug"],
+    },
+    {
+      antworten: { Baujahr: 1950, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Aufzug"],
+    },
+    {
+      antworten: { Baujahr: 1965, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Aufzug"],
+    },
+    {
+      antworten: { Baujahr: 1973, Ost: false, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Aufzug"],
+    },
+    {
+      antworten: { Baujahr: 1973, Ost: true, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Aufzug"],
+    },
+    {
+      antworten: { Baujahr: 1991, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Aufzug"],
+    },
+    {
+      antworten: { Baujahr: 2003, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Aufzug"],
+    },
+    {
+      antworten: { Baujahr: 1918, "Sondermerkmal Aufzug": "Ja" },
+      erwartet: "nicht anwendbar",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      ausgeblendet: ["Sondermerkmal Aufzug"],
+    },
+  ]),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal("[Sondermerkmal] Aufzug im Haus", fall),
+);

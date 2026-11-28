@@ -1,72 +1,100 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getSondermerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import { SONDERMERKMAL_DEFAULT_STATE } from "./merkmal-default-state";
-
-test.each([
-  ...[
+// Berliner Mietspiegel 2015, Tabelle 10.1.
+test.each(
+  mietspiegelTestfälle([
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1918,
-        "Sondermerkmal Moderne Küche": "Ja",
-      },
-      expected: {
-        "[Sondermerkmal] Moderne Küchenausstattung": "checked",
-      },
+      antworten: { Baujahr: 1918, "Sondermerkmal Moderne Küche": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
+      antworten: {
         Baujahr: 1918,
         "Sondermerkmal Moderne Küche": "Nicht sicher",
       },
-      expected: {
-        "[Sondermerkmal] Moderne Küchenausstattung": "maybe",
-      },
+      erwartet: "maybe",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1918,
-        "Sondermerkmal Moderne Küche": "Nein",
-      },
-      expected: {
-        "[Sondermerkmal] Moderne Küchenausstattung": "unchecked",
-      },
+      antworten: { Baujahr: 1918, "Sondermerkmal Moderne Küche": "Nein" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
-    // Check if answer is ignored for Baujahr when no Sondermerkmal Aufschlag is defined
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1919,
+      antworten: { Baujahr: 1919, "Sondermerkmal Moderne Küche": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { Baujahr: 1918, "Sondermerkmal Moderne Küche": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Moderne Küche"],
+    },
+    {
+      antworten: { Baujahr: 1919, "Sondermerkmal Moderne Küche": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Moderne Küche"],
+    },
+    {
+      antworten: { Baujahr: 1950, "Sondermerkmal Moderne Küche": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Moderne Küche"],
+    },
+    {
+      antworten: { Baujahr: 1965, "Sondermerkmal Moderne Küche": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Moderne Küche"],
+    },
+    {
+      antworten: {
+        Baujahr: 1973,
+        Ost: false,
         "Sondermerkmal Moderne Küche": "Ja",
       },
-      expected: {
-        "[Sondermerkmal] Moderne Küchenausstattung": "unchecked",
-      },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Moderne Küche"],
     },
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...SONDERMERKMAL_DEFAULT_STATE,
-        ...expected,
+    {
+      antworten: {
+        Baujahr: 1973,
+        Ost: true,
+        "Sondermerkmal Moderne Küche": "Ja",
       },
-    };
-  }),
-])("getSondermerkmalStates(%o)", ({ answers, expected }) => {
-  expect(
-    getSondermerkmalStates(answers, getVisibleQuestionAliases(answers)),
-  ).toEqual(expected);
-});
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Moderne Küche"],
+    },
+    {
+      antworten: { Baujahr: 1991, "Sondermerkmal Moderne Küche": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Moderne Küche"],
+    },
+    {
+      antworten: { Baujahr: 2003, "Sondermerkmal Moderne Küche": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Moderne Küche"],
+    },
+    {
+      antworten: { Baujahr: 1918, "Sondermerkmal Moderne Küche": "Ja" },
+      erwartet: "nicht anwendbar",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      ausgeblendet: ["Sondermerkmal Moderne Küche"],
+    },
+  ]),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal("[Sondermerkmal] Moderne Küchenausstattung", fall),
+);
