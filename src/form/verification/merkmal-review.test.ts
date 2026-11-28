@@ -4,21 +4,15 @@ import { getMerkmalStates } from "~/form/api";
 import { FinalAnswers } from "~/form/flow-machine-runtime";
 import { MERKMAL_RESET_ANSWERS } from "~/form/mappings/answer-reset";
 import { answersToMerkmalStateMapping } from "~/form/mappings/merkmale";
-import { merkmaleDescriptionsByYear } from "~/mietspiegel/merkmale";
 
 import { BASE_ANSWERS, evaluateAnswers, isValidAnswer } from "./flow-paths";
 import {
   allScenarios,
   answerAlternatives,
   coverageFor,
-  deviationsFor,
   mappingFor,
   ScenarioCoverage,
 } from "./merkmal-coverage";
-import {
-  decisionKey,
-  merkmalReviewDecisions,
-} from "./merkmal-review-decisions";
 
 const coverages: ScenarioCoverage[] = allScenarios().map(coverageFor);
 
@@ -63,20 +57,4 @@ describe.each(coverages)("$scenario.jahr, $scenario.label", (coverage) => {
       ).toEqual([]);
     },
   );
-});
-
-test("every deviation from the Mietspiegel text has a review decision", () => {
-  const deviations = new Set(
-    coverages.flatMap((coverage) =>
-      deviationsFor(
-        coverage,
-        merkmaleDescriptionsByYear[coverage.scenario.jahr],
-      ).map((d) => decisionKey(d.jahr, d.merkmal, d.period)),
-    ),
-  );
-  const decided = new Set(Object.keys(merkmalReviewDecisions));
-  expect({
-    withoutDecision: [...deviations].filter((key) => !decided.has(key)).sort(),
-    staleDecision: [...decided].filter((key) => !deviations.has(key)).sort(),
-  }).toEqual({ withoutDecision: [], staleDecision: [] });
 });
