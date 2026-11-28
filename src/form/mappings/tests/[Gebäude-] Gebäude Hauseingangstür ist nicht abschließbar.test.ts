@@ -1,66 +1,30 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getMerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  MERKMAL_RESET_ANSWERS,
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import {
-  ALL_VERTRAGSDATUM,
-  MERKMAL_DEFAULT_STATE,
-} from "./merkmal-default-state";
-
-test.each([
-  ...[
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Gebäude Hauseingangstür ist nicht abschließbar": "Ja",
-      },
-      expected: {
-        "[Gebäude-] Gebäude Hauseingangstür ist nicht abschließbar": "checked",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
+test.each(
+  mietspiegelTestfälle([
+    {
+      antworten: { "Gebäude Hauseingangstür ist nicht abschließbar": "Ja" },
+      erwartet: "checked",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
         "Gebäude Hauseingangstür ist nicht abschließbar": "Nicht sicher",
       },
-      expected: {
-        "[Gebäude-] Gebäude Hauseingangstür ist nicht abschließbar": "maybe",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Gebäude Hauseingangstür ist nicht abschließbar": "Nein",
-      },
-      expected: {
-        "[Gebäude-] Gebäude Hauseingangstür ist nicht abschließbar":
-          "unchecked",
-      },
-    })),
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...MERKMAL_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...MERKMAL_DEFAULT_STATE[
-          answers.Vertragsdatum as keyof typeof MERKMAL_DEFAULT_STATE
-        ],
-        ...expected,
-      },
-    };
-  }),
-])("getMerkmalStates(%o)", ({ answers, expected }) => {
-  expect(getMerkmalStates(answers, getVisibleQuestionAliases(answers))).toEqual(
-    expected,
-  );
-});
+      erwartet: "maybe",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { "Gebäude Hauseingangstür ist nicht abschließbar": "Nein" },
+      erwartet: "unchecked",
+      übrigeNeutral: true,
+    },
+  ]),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal(
+    "[Gebäude-] Gebäude Hauseingangstür ist nicht abschließbar",
+    fall,
+  ),
+);

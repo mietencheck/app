@@ -1,107 +1,48 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getMerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  MERKMAL_RESET_ANSWERS,
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import {
-  ALL_VERTRAGSDATUM,
-  MERKMAL_DEFAULT_STATE,
-} from "./merkmal-default-state";
-
-test.each([
-  ...[
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Mehrere WCs": "Ja",
-      },
-      expected: {
-        "[Bad+] Zweites WC oder Bad/WC getrennt": "checked",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Mehrere WCs": "Nicht sicher",
-        "Getrenntes WC": "Ja",
-      },
-      expected: {
-        "[Bad+] Zweites WC oder Bad/WC getrennt": "checked",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
+test.each(
+  mietspiegelTestfälle([
+    {
+      antworten: { "Mehrere WCs": "Ja" },
+      erwartet: "checked",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { "Mehrere WCs": "Nicht sicher", "Getrenntes WC": "Ja" },
+      erwartet: "checked",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
         "Mehrere WCs": "Nicht sicher",
         "Getrenntes WC": "Nicht sicher",
       },
-      expected: {
-        "[Bad+] Zweites WC oder Bad/WC getrennt": "maybe",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Mehrere WCs": "Nicht sicher",
-        "Getrenntes WC": "Nein",
-      },
-      expected: {
-        "[Bad+] Zweites WC oder Bad/WC getrennt": "maybe",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Mehrere WCs": "Nein",
-        "Getrenntes WC": "Ja",
-      },
-      expected: {
-        "[Bad+] Zweites WC oder Bad/WC getrennt": "checked",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Mehrere WCs": "Nein",
-        "Getrenntes WC": "Nicht sicher",
-      },
-      expected: {
-        "[Bad+] Zweites WC oder Bad/WC getrennt": "maybe",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        "Mehrere WCs": "Nein",
-        "Getrenntes WC": "Nein",
-      },
-      expected: {
-        "[Bad+] Zweites WC oder Bad/WC getrennt": "unchecked",
-      },
-    })),
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...MERKMAL_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...MERKMAL_DEFAULT_STATE[
-          answers.Vertragsdatum as keyof typeof MERKMAL_DEFAULT_STATE
-        ],
-        ...expected,
-      },
-    };
-  }),
-])("getMerkmalStates(%o)", ({ answers, expected }) => {
-  expect(getMerkmalStates(answers, getVisibleQuestionAliases(answers))).toEqual(
-    expected,
-  );
-});
+      erwartet: "maybe",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { "Mehrere WCs": "Nicht sicher", "Getrenntes WC": "Nein" },
+      erwartet: "maybe",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { "Mehrere WCs": "Nein", "Getrenntes WC": "Ja" },
+      erwartet: "checked",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { "Mehrere WCs": "Nein", "Getrenntes WC": "Nicht sicher" },
+      erwartet: "maybe",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { "Mehrere WCs": "Nein", "Getrenntes WC": "Nein" },
+      erwartet: "unchecked",
+      übrigeNeutral: true,
+    },
+  ]),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal("[Bad+] Zweites WC oder Bad/WC getrennt", fall),
+);

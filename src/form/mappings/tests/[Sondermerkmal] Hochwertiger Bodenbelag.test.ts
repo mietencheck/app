@@ -1,72 +1,93 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getSondermerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import { SONDERMERKMAL_DEFAULT_STATE } from "./merkmal-default-state";
-
-test.each([
-  ...[
+// Berliner Mietspiegel 2015, Tabelle 10.1.
+test.each(
+  mietspiegelTestfälle([
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1918,
+      antworten: { Baujahr: 1918, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { Baujahr: 1918, "Sondermerkmal Bodenbelag": "Nicht sicher" },
+      erwartet: "maybe",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { Baujahr: 1918, "Sondermerkmal Bodenbelag": "Nein" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { Baujahr: 1965, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { Baujahr: 1918, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Bodenbelag"],
+    },
+    {
+      antworten: { Baujahr: 1919, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Bodenbelag"],
+    },
+    {
+      antworten: { Baujahr: 1950, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Bodenbelag"],
+    },
+    {
+      antworten: { Baujahr: 1965, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Bodenbelag"],
+    },
+    {
+      antworten: {
+        Baujahr: 1973,
+        Ost: false,
         "Sondermerkmal Bodenbelag": "Ja",
       },
-      expected: {
-        "[Sondermerkmal] Hochwertiger Bodenbelag": "checked",
-      },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Bodenbelag"],
     },
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1918,
-        "Sondermerkmal Bodenbelag": "Nicht sicher",
-      },
-      expected: {
-        "[Sondermerkmal] Hochwertiger Bodenbelag": "maybe",
-      },
+      antworten: { Baujahr: 1973, Ost: true, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Bodenbelag"],
     },
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1918,
-        "Sondermerkmal Bodenbelag": "Nein",
-      },
-      expected: {
-        "[Sondermerkmal] Hochwertiger Bodenbelag": "unchecked",
-      },
+      antworten: { Baujahr: 1991, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Bodenbelag"],
     },
-    // Check if answer is ignored for Baujahr when no Sondermerkmal Aufschlag is defined
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1965,
-        "Sondermerkmal Bodenbelag": "Ja",
-      },
-      expected: {
-        "[Sondermerkmal] Hochwertiger Bodenbelag": "unchecked",
-      },
+      antworten: { Baujahr: 2003, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Bodenbelag"],
     },
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...SONDERMERKMAL_DEFAULT_STATE,
-        ...expected,
-      },
-    };
-  }),
-])("getMerkmalStates(%o)", ({ answers, expected }) => {
-  expect(
-    getSondermerkmalStates(answers, getVisibleQuestionAliases(answers)),
-  ).toEqual(expected);
-});
+    {
+      antworten: { Baujahr: 1918, "Sondermerkmal Bodenbelag": "Ja" },
+      erwartet: "nicht anwendbar",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      ausgeblendet: ["Sondermerkmal Bodenbelag"],
+    },
+  ]),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal("[Sondermerkmal] Hochwertiger Bodenbelag", fall),
+);

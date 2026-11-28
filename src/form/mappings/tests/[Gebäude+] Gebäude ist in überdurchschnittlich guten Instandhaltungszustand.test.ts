@@ -1,83 +1,39 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getMerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  MERKMAL_RESET_ANSWERS,
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import {
-  ALL_VERTRAGSDATUM,
-  MERKMAL_DEFAULT_STATE,
-} from "./merkmal-default-state";
-
-test.each([
-  ...[
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1918,
-        "Gebäude ist in gutem Zustand": "Ja",
-      },
-      expected: {
-        "[Gebäude+] Gebäude ist in überdurchschnittlich gutem Instandhaltungszustand":
-          "checked",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
+test.each(
+  mietspiegelTestfälle([
+    {
+      antworten: { Baujahr: 1918, "Gebäude ist in gutem Zustand": "Ja" },
+      erwartet: "checked",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: {
         Baujahr: 1918,
         "Gebäude ist in gutem Zustand": "Nicht sicher",
       },
-      expected: {
-        "[Gebäude+] Gebäude ist in überdurchschnittlich gutem Instandhaltungszustand":
-          "maybe",
-      },
-    })),
-    ...ALL_VERTRAGSDATUM.map((vertragsdatum) => ({
-      answers: {
-        Vertragsdatum: vertragsdatum,
-        Baujahr: 1918,
-        "Gebäude ist in gutem Zustand": "Nein",
-      },
-      expected: {
-        "[Gebäude+] Gebäude ist in überdurchschnittlich gutem Instandhaltungszustand":
-          "unchecked",
-      },
-    })),
-    // Check if answer is ignored if Baujahr is > 2015
-    {
-      answers: {
-        Vertragsdatum: "2024-2026",
-        Baujahr: 2016,
-        "Gebäude ist in gutem Zustand": "Ja",
-      },
-      expected: {
-        "[Gebäude+] Gebäude ist in überdurchschnittlich gutem Instandhaltungszustand":
-          "unchecked",
-      },
+      erwartet: "maybe",
+      übrigeNeutral: true,
     },
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...MERKMAL_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...MERKMAL_DEFAULT_STATE[
-          answers.Vertragsdatum as keyof typeof MERKMAL_DEFAULT_STATE
-        ],
-        ...expected,
-      },
-    };
-  }),
-])("getMerkmalStates(%o)", ({ answers, expected }) => {
-  expect(getMerkmalStates(answers, getVisibleQuestionAliases(answers))).toEqual(
-    expected,
-  );
-});
+    {
+      antworten: { Baujahr: 1918, "Gebäude ist in gutem Zustand": "Nein" },
+      erwartet: "unchecked",
+      übrigeNeutral: true,
+    },
+    {
+      antworten: { Baujahr: 2016, "Gebäude ist in gutem Zustand": "Ja" },
+      erwartet: "unchecked",
+      ausgaben: ["2024"],
+      ausgeblendet: ["Gebäude ist in gutem Zustand"],
+      vorzeitigerAusstieg: true,
+      übrigeNeutral: true,
+    },
+  ]),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal(
+    "[Gebäude+] Gebäude ist in überdurchschnittlich gutem Instandhaltungszustand",
+    fall,
+  ),
+);

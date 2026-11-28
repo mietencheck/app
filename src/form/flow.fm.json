@@ -11334,7 +11334,8 @@
                             "type": "AnswerOptionComparison",
                             "operator": "is",
                             "comparands": [
-                              "uiajj"
+                              "uiajj",
+                              "8i22j"
                             ]
                           },
                           "block": [
@@ -13537,7 +13538,7 @@
                                           {
                                             "id": "mcjdh",
                                             "alias": "--",
-                                            "text": "Zwischen 253 und 299 kWH/(m2*a)"
+                                            "text": "Zwischen 253 und 300 kWh/(m²a)"
                                           },
                                           {
                                             "id": "42xcz",
@@ -13666,12 +13667,12 @@
                                       {
                                         "id": "42xcz",
                                         "alias": "-",
-                                        "text": "Zwischen 176 und 234 kWH/(m2*a)"
+                                        "text": "Zwischen 175 und 234 kWh/(m²a)"
                                       },
                                       {
                                         "id": "baalbg",
                                         "alias": "0",
-                                        "text": "Zwischen 144 und 175 kWH/(m2*a)"
+                                        "text": "Zwischen 144 und 174 kWh/(m²a)"
                                       },
                                       {
                                         "id": "4w17nh",
@@ -15026,8 +15027,8 @@
                       "id": "q96ddg",
                       "type": "Question",
                       "alias": "Wohnumfeld hat eigenen Garten",
-                      "text": "Gibt einen Garten zur alleinigen Nutzung oder einen Garten, welcher direkt von der Wohnung aus betreten werden kann?",
-                      "info": "Beachte: Dieser zählt auch, wenn er zur Miete zusätzlich bezahlt werden muss.",
+                      "text": "Gibt es einen Garten zur alleinigen Nutzung ohne Aufpreis oder einen zur Wohnung gehörenden Garten mit direktem Zugang von der Wohnung?",
+                      "info": null,
                       "answer": {
                         "type": "ChoiceAnswer",
                         "options": [
@@ -15050,62 +15051,6 @@
                       },
                       "required": false,
                       "note": "Merkmal:\nGarten zur alleinigen Nutzung/Mietergarten ohne Entgelt oder zur Wohnung gehörender Garten mit direktem Zugang [++]\n\nJa -> Check\nNicht sicher -> Nicht sicher"
-                    },
-                    {
-                      "id": "m4aoh",
-                      "type": "If",
-                      "cases": [
-                        {
-                          "id": "pds8a",
-                          "type": "IfCase",
-                          "test": {
-                            "id": "angir",
-                            "questionRef": {
-                              "type": "AliasRef",
-                              "value": "Wohnumfeld hat eigenen Garten"
-                            },
-                            "negated": false,
-                            "type": "AnswerOptionComparison",
-                            "operator": "is",
-                            "comparands": [
-                              "qzhja",
-                              "8i22j"
-                            ]
-                          },
-                          "block": [
-                            {
-                              "id": "a2n7v",
-                              "type": "Question",
-                              "alias": "Wohnumfeld hat Gemeinschaftsgarten",
-                              "text": "Gibt es einen Gemeinschaftsgarten mit anderen Mieterinnen?",
-                              "info": "Beachte: Dieser gilt nur, wenn für den Garten nicht zusätzlich gezahlt werden muss.",
-                              "answer": {
-                                "type": "ChoiceAnswer",
-                                "options": [
-                                  {
-                                    "id": "uiajj",
-                                    "alias": "Ja",
-                                    "text": "Ja"
-                                  },
-                                  {
-                                    "id": "qzhja",
-                                    "alias": "Nein",
-                                    "text": "Nein"
-                                  },
-                                  {
-                                    "id": "8i22j",
-                                    "alias": "Nicht sicher",
-                                    "text": "Ich bin mir nicht sicher"
-                                  }
-                                ]
-                              },
-                              "required": false,
-                              "note": "Merkmal:\nGarten zur alleinigen Nutzung/Mietergarten ohne Entgelt oder zur Wohnung gehörender Garten mit direktem Zugang [++]\n\nJa -> Check\nNicht sicher -> Nicht sicher"
-                            }
-                          ]
-                        }
-                      ],
-                      "alternate": []
                     },
                     {
                       "id": "knopjh",

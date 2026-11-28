@@ -1,72 +1,121 @@
-import { expect, test } from "vitest";
+import { test } from "vitest";
 
-import { getSondermerkmalStates } from "~/form/api";
-import { FinalAnswers, getVisibleQuestionAliases } from "~/form/flow-machine";
-import {
-  SCHNELLTEST_RESET_ANSWERS,
-  SONDERMERKMAL_RESET_ANSWERS,
-} from "~/form/mappings/answer-reset";
+import { mietspiegelTestfälle, prüfeMerkmal } from "./merkmal-testfall";
 
-import { SONDERMERKMAL_DEFAULT_STATE } from "./merkmal-default-state";
-
-test.each([
-  ...[
+// Berliner Mietspiegel 2015, Tabelle 10.1.
+test.each(
+  mietspiegelTestfälle([
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
+      antworten: {
         Baujahr: 1991,
         "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
       },
-      expected: {
-        "[Sondermerkmal] Kleines Bad": "checked",
-      },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
+      antworten: {
         Baujahr: 1991,
         "Sondermerkmal Badezimmer mindestens 4qm": "Nicht sicher",
       },
-      expected: {
-        "[Sondermerkmal] Kleines Bad": "maybe",
-      },
+      erwartet: "maybe",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
     {
-      answers: {
-        Vertragsdatum: "2015-2016",
-        Baujahr: 1991,
-        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
-      },
-      expected: {
-        "[Sondermerkmal] Kleines Bad": "checked",
-      },
-    },
-    // Check if answer is ignored for Baujahr when no Sondermerkmal Aufschlag is defined
-    {
-      answers: {
-        Vertragsdatum: "2015-2016",
+      antworten: {
         Baujahr: 1918,
         "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
       },
-      expected: {
-        "[Sondermerkmal] Kleines Bad": "unchecked",
-      },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      übrigeNeutral: true,
     },
-  ].map(({ answers, expected }) => {
-    return {
-      answers: {
-        ...SCHNELLTEST_RESET_ANSWERS,
-        ...SONDERMERKMAL_RESET_ANSWERS,
-        ...answers,
-      } as FinalAnswers,
-      expected: {
-        ...SONDERMERKMAL_DEFAULT_STATE,
-        ...expected,
+    {
+      antworten: {
+        Baujahr: 1918,
+        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
       },
-    };
-  }),
-])("getMerkmalStates(%o)", ({ answers, expected }) => {
-  expect(
-    getSondermerkmalStates(answers, getVisibleQuestionAliases(answers)),
-  ).toEqual(expected);
-});
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Badezimmer mindestens 4qm"],
+    },
+    {
+      antworten: {
+        Baujahr: 1919,
+        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Badezimmer mindestens 4qm"],
+    },
+    {
+      antworten: {
+        Baujahr: 1950,
+        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Badezimmer mindestens 4qm"],
+    },
+    {
+      antworten: {
+        Baujahr: 1965,
+        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Badezimmer mindestens 4qm"],
+    },
+    {
+      antworten: {
+        Baujahr: 1973,
+        Ost: false,
+        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Badezimmer mindestens 4qm"],
+    },
+    {
+      antworten: {
+        Baujahr: 1973,
+        Ost: true,
+        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Badezimmer mindestens 4qm"],
+    },
+    {
+      antworten: {
+        Baujahr: 1991,
+        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
+      },
+      erwartet: "checked",
+      ausgaben: ["2015"],
+      sichtbar: ["Sondermerkmal Badezimmer mindestens 4qm"],
+    },
+    {
+      antworten: {
+        Baujahr: 2003,
+        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
+      },
+      erwartet: "unchecked",
+      ausgaben: ["2015"],
+      ausgeblendet: ["Sondermerkmal Badezimmer mindestens 4qm"],
+    },
+    {
+      antworten: {
+        Baujahr: 1918,
+        "Sondermerkmal Badezimmer mindestens 4qm": "Nein",
+      },
+      erwartet: "nicht anwendbar",
+      ausgaben: ["2017", "2019", "2021", "2023", "2024", "2026"],
+      ausgeblendet: ["Sondermerkmal Badezimmer mindestens 4qm"],
+    },
+  ]),
+)("$ausgabe · $antworten → $erwartet", (fall) =>
+  prüfeMerkmal("[Sondermerkmal] Kleines Bad", fall),
+);
