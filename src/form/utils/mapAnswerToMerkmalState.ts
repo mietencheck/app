@@ -3,6 +3,9 @@ import { entries } from "remeda";
 import { FinalAnswers } from "~/form/flow-machine";
 import { AnswerMerkmalStateMapping, Condition } from "~/form/mappings/merkmale";
 
+const isUncertainAnswer = (answer: unknown) =>
+  answer === "Nicht sicher" || answer === "nicht sicher";
+
 export const mapAnswerToMerkmalState = (
   merkmalStateMapping: AnswerMerkmalStateMapping,
   answers: FinalAnswers,
@@ -33,7 +36,7 @@ export const mapAnswerToMerkmalState = (
             .every(
               ([alias, value]) =>
                 visibleQuestionAliases.has(alias) &&
-                (answers[alias] == value || answers[alias] == "Nicht sicher"),
+                (answers[alias] == value || isUncertainAnswer(answers[alias])),
             ),
       );
       if (isMaybe) return "maybe";
@@ -60,7 +63,7 @@ export const mapAnswerToMerkmalState = (
             .some(
               ([alias]) =>
                 visibleQuestionAliases.has(alias) &&
-                (answers[alias] == "Nicht sicher" ||
+                (isUncertainAnswer(answers[alias]) ||
                   answers[alias] == undefined),
             ),
       );
@@ -77,7 +80,7 @@ export const mapAnswerToMerkmalState = (
 
     const isMaybe =
       visibleQuestionAliases.has(alias) &&
-      (answers[alias] == "Nicht sicher" || answers[alias] == undefined);
+      (isUncertainAnswer(answers[alias]) || answers[alias] == undefined);
     if (isMaybe) return "maybe";
 
     return "unchecked";

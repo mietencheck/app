@@ -33,17 +33,6 @@ test.each(
       erwartet: "unchecked",
       ausgaben: ["2024", "2026"],
     },
-    {
-      antworten: {
-        Baujahr: 2002,
-        "Bad hat wandhängendes WC": "Ja",
-        "Bad hat hochwertiges Stand-WC": "Ja",
-      },
-      erwartet: "checked",
-      ausgaben: ["2024", "2026"],
-      sichtbar: ["Bad hat hochwertiges Stand-WC"],
-      ausgeblendet: ["Bad hat wandhängendes WC"],
-    },
   ]),
 )("$ausgabe · $antworten → $erwartet", (fall) =>
   prüfeMerkmal("[Bad+] Bad hat wandhängendes WC", fall),

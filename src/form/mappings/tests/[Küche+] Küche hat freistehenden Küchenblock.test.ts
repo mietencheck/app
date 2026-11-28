@@ -22,7 +22,7 @@ test.each(
       sichtbar: ["Küche hat Kücheninsel"],
     },
     {
-      antworten: { "Küche hat Kücheninsel": "Nicht sicher" },
+      antworten: { "Küche hat Kücheninsel": "nicht sicher" },
       erwartet: "maybe",
       ausgaben: ["2024", "2026"],
       sichtbar: ["Küche hat Kücheninsel"],

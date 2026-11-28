@@ -22,7 +22,7 @@ test.each(
       sichtbar: ["Küche ist gefliest"],
     },
     {
-      antworten: { "Küche ist gefliest": "Nicht sicher" },
+      antworten: { "Küche ist gefliest": "nicht sicher" },
       erwartet: "maybe",
       ausgaben: ["2024", "2026"],
       sichtbar: ["Küche ist gefliest"],
