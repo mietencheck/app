@@ -13136,7 +13136,7 @@
                               "id": "lgcxi",
                               "type": "Question",
                               "alias": "Gebäude hat Fahrradabstellraum",
-                              "text": "Gibt es innerhalb des Gebäudes einen leicht zugänglichen, abschließbaren Fahrradabstellraum?",
+                              "text": "Gibt es einen leicht zugänglichen, abschließbaren Raum zum Abstellen von Fahrrädern?",
                               "info": "Beachte: dieser Raum muss groß genug sein, dass er genug Platz für alle ihn nutzenden Bewohner*innen bietet.",
                               "answer": {
                                 "type": "ChoiceAnswer",
@@ -13224,7 +13224,7 @@
                           "id": "qqxhk",
                           "type": "Question",
                           "alias": "Gebäude hat Fahrradabstellraum",
-                          "text": "Gibt es innerhalb des Gebäudes einen leicht zugänglichen, abschließbaren Fahrradabstellraum?",
+                          "text": "Gibt es einen leicht zugänglichen, abschließbaren Raum zum Abstellen von Fahrrädern?",
                           "info": "Beachte: dieser Raum muss groß genug sein, dass er genug Platz für alle ihn nutzenden Bewohner*innen bietet.",
                           "answer": {
                             "type": "ChoiceAnswer",
