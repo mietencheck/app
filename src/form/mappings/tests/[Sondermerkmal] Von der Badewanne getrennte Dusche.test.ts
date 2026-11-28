@@ -65,7 +65,7 @@ test.each([
       },
     };
   }),
-])("getMerkmalStates(%o)", ({ answers, expected }) => {
+])("getSondermerkmalStates(%o)", ({ answers, expected }) => {
   expect(
     getSondermerkmalStates(answers, getVisibleQuestionAliases(answers)),
   ).toEqual(expected);

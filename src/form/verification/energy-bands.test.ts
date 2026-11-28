@@ -1,7 +1,5 @@
 import { expect, test } from "vitest";
 
-import { merkmaleDescriptionsByYear } from "~/mietspiegel/merkmale";
-
 import { contractScenarios, questionNodeById } from "./flow-paths";
 import { askedCopyIds } from "./merkmal-coverage";
 
@@ -22,15 +20,17 @@ function parseBand(label: string): Band {
   throw new Error(`Unknown band: ${label}`);
 }
 
-function thresholds(jahr: string) {
-  const texts = Object.values(merkmaleDescriptionsByYear[jahr]).join("\n");
-  const numbers = (pattern: RegExp) =>
-    [...texts.matchAll(pattern)].map((m) => Number(m[1]));
-  return {
-    above: numbers(/Energieverbrauchskennwert größer als (\d+) kWh/gi),
-    below: numbers(/Energieverbrauchskennwert kleiner als (\d+) kWh/gi),
-  };
-}
+// Orientierungshilfe zur Spanneneinordnung, Merkmalgruppe Gebäude.
+const upperThresholds = {
+  "2015": [170, 210, 250],
+  "2017": [155, 195, 235],
+  "2019": [155, 195, 235],
+  "2021": [155, 195, 235],
+  "2023": [155, 195, 235],
+  "2024": [145, 195, 235],
+  "2026": [145, 195, 235],
+};
+const lowerThresholds = [120, 100, 80];
 
 /** Problems in the bands of one question copy, in words. */
 function bandProblems(labels: string[], above: number[], below: number[]) {
@@ -66,23 +66,10 @@ const cases = contractScenarios()
     ),
   );
 
-// Known deviations, to be fixed in the floma.io editor.
-const KNOWN_PROBLEMS: Record<string, string[]> = {
-  // 250 kWh * 1.2 = 300: a value of exactly 300 falls between the bands.
-  "2015 Energiebedarfskennwert": [
-    'gap/overlap between "Zwischen 253 und 299 kWH/(m2*a)" and "Größer als 300 kWH/(m2*a)"',
-  ],
-  // 145 kWh * 1.2 = 174: values of 175 must already count as worse.
-  "2024 Energiebedarfskennwert": ["no band starts at 175 (größer als 174)"],
-  "2026 Energiebedarfskennwert": ["no band starts at 175 (größer als 174)"],
-};
-
 test.each(cases)(
   "$jahr: $alias bands match the thresholds",
   ({ jahr, alias, scenario }) => {
     const factor = alias === "Energiebedarfskennwert" ? 1.2 : 1;
-    const { above, below } = thresholds(jahr);
-    expect(above.length + below.length).toBeGreaterThan(0);
     const ids = askedCopyIds(alias, scenario);
     expect(ids.length).toBeGreaterThan(0);
     for (const id of ids) {
@@ -92,10 +79,10 @@ test.each(cases)(
       expect(
         bandProblems(
           labels,
-          above.map((t) => Math.round(t * factor * 100) / 100),
-          below.map((t) => Math.round(t * factor * 100) / 100),
+          upperThresholds[jahr].map((t) => Math.round(t * factor * 100) / 100),
+          lowerThresholds.map((t) => Math.round(t * factor * 100) / 100),
         ),
-      ).toEqual(KNOWN_PROBLEMS[`${jahr} ${alias}`] ?? []);
+      ).toEqual([]);
     }
   },
 );

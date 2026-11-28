@@ -503,13 +503,7 @@ export const answersToMerkmalStateMapping = {
     checked_if: { "Wohnumfeld hat villenartige Mehrfamilienhäuser": "Ja" },
   },
   "[Umfeld+] Garten zur alleinigen Nutzung": {
-    checked_if: {
-      logic: "or",
-      conditions: [
-        { "Wohnumfeld hat eigenen Garten": "Ja" },
-        { "Wohnumfeld hat Gemeinschaftsgarten": "Ja" },
-      ],
-    },
+    checked_if: { "Wohnumfeld hat eigenen Garten": "Ja" },
   },
   "[Umfeld+] Vom Vermieter zur Verfügung gestellter Parkplatz": {
     checked_if: { "Wohnumfeld hat Parkplatz": "Ja" },
